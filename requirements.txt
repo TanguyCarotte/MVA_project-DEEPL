@@ -1,0 +1,15 @@
+# Core
+numpy>=1.23
+pillow>=10.0
+tqdm>=4.64
+
+# PyTorch
+torch>=2.0
+torchvision>=0.15
+
+# FID / Inception Score
+torch-fidelity>=0.3.0
+scipy>=1.10
+
+
+matplotlib>=3.7
