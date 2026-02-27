@@ -6,6 +6,10 @@ This repository contains an end-to-end pipeline to:
 
 The project was developed for the **MVA (ENS Paris-Saclay) – Introduction to Deep Learning** course.
 
+## Colab tutorial notebook (inference + training)
+
+We provide a step-by-step notebook to **download the checkpoint, run inference, and optionally train the model on Colab**:  
+https://drive.google.com/file/d/1ttMDRt2ggUrmXjyoICYSjWF9oIz-78R6/view?usp=sharing
 ---
 
 ## Highlights
@@ -32,7 +36,7 @@ The project was developed for the **MVA (ENS Paris-Saclay) – Introduction to D
 ├── utils.py # beta schedules, helpers
 ├── Scheduler.py # warmup + cosine LR schedule
 │
-├── model/ # Model checkpoints (download at https://drive.google.com/file/d/1Q3NJtChNA7Lpi7r-aOSoPfu_mFb9Ycd4/view?usp=sharing for inference)
+├── model/ # Model checkpoints (download at https://drive.google.com/file/d/1SdchzT3DTfhT9OG7TSKLjShL7n1GyZ_R/view?usp=sharing for inference)
 ├── sample/ # Generated samples (DDPM/DDIM inference outputs)
 ├── schedules/ # Learned DDIM schedules for different K (saved .json/.npy)
 └── useful_csv/ # CSV logs used to build some figures of the pdf report
@@ -45,7 +49,7 @@ Install Python dependencies:
 
 ```bash
 pip install -r requirements.txt
-mkdir -p model sample schedules useful_csv
+mkdir -p model sample schedules useful_csv eval_runs
 ```
 `requirements.txt` lists `torch`/`torchvision`, but you should install the right build for your machine (specific CUDA version, ...).
 We used Google Colab to run our project.
@@ -71,7 +75,7 @@ This creates a folder `cifar-10-batches-py/` in the current directory.
 
 ```bash
 torchrun --standalone --nproc_per_node=1 train.py --epoch 200 \
-  --interval 5 --batchsize 256 --numworkers 1 --genbatch 80 \
+  --interval 10 --batchsize 128 --numworkers 1 --genbatch 30 \
   --moddir model --samdir sample
 ```
 
@@ -136,5 +140,22 @@ python optimal_ddim_schedule.py \
   --K 50 --teacher_steps 200 --num_batches 2 --batch_size 8 \
   --out schedules/ddim_opt_epoch200_K50_teacher200_w2.json
 ```
+
+---
+
+## Evaluation (FID / Inception Score)
+
+We generate `N` PNG samples and compute **FID** and **Inception Score** using the `fidelity` CLI from `torch-fidelity`.
+Run the commands **from the repository root** (same folder as `eval_scores.py`).
+
+### DDIM evaluation (linear schedule)
+
+```bash
+torchrun --standalone --nproc_per_node=1 eval_scores.py \
+  --moddir model --epoch 200 \
+  --N 1000 --genbatch 1000 \
+  --w_list 2 \
+  --ddim True --num_steps 50 --select linear \
+  --outdir eval_runs
 
 
